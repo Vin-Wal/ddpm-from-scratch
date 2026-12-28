@@ -64,17 +64,27 @@ class UNet(nn.Module):
 
         super().__init__()
         self.base_ch = base_ch
+
+        # time projection
         self.time_mlp = nn.Sequential(
             nn.Linear(base_ch, time_dim),
             nn.SiLU(),
             nn.Linear(time_dim, time_dim)
         )
+
+        # Input Conv
         self.input_conv = nn.Conv2d(1, base_ch, kernel_size=3, padding=1)
+
+        # Encoder
         self.down1= ResBlock(base_ch, base_ch, time_dim)
         self.downsample1 = nn.Conv2d(base_ch, base_ch, kernel_size=3, padding=1, stride=2)
         self.down2 = ResBlock(base_ch, 2*base_ch, time_dim)
         self.downsample2 = nn.Conv2d(2*base_ch, 2*base_ch, kernel_size=3, padding=1, stride=2)
+
+        # Bottleneck
         self.middle = ResBlock(2*base_ch, 2*base_ch, time_dim)
+
+        # Decoder
         self.upsample2 = nn.Sequential(
             nn.Upsample(scale_factor=2, mode="nearest"),
             nn.Conv2d(2*base_ch, 2*base_ch, kernel_size=3, padding=1)
