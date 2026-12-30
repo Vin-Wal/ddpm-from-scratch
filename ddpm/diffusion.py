@@ -3,15 +3,15 @@ import torch.nn.functional as F
 
 def q_sample(x0, t, noise, alphas_bar):
 
-    alphas_bar = alphas_bar[t]
+    alphas_bar_t = alphas_bar[t]
 
-    alphas_bar = alphas_bar.reshape(-1, 1, 1, 1)
+    alphas_bar_t = alphas_bar_t.reshape(-1, 1, 1, 1)
 
 
-    signal_coeff = torch.sqrt(alphas_bar)
+    signal_coeff = torch.sqrt(alphas_bar_t)
     signal_left = torch.mul(signal_coeff, x0)
 
-    noise_coeff = torch.sqrt(1 - alphas_bar)
+    noise_coeff = torch.sqrt(1 - alphas_bar_t)
     noise_left = torch.mul(noise_coeff, noise)
 
     return (signal_left) + (noise_left)
